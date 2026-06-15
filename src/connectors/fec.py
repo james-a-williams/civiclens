@@ -67,6 +67,38 @@ class FECConnector(BaseConnector):
         }
         return list(self._paginate("/schedules/schedule_a", params, "results"))
 
+    def get_pac_contributions(
+        self, candidate_id: str, principal_committee_id: str, cycle: int = CURRENT_CYCLE
+    ) -> list[dict]:
+        """Top PAC/committee contributions to a candidate's principal committee (first page).
+
+        Queries Schedule A by the RECEIVING committee_id (the candidate's principal
+        campaign committee). is_individual=false excludes individual-person donations.
+        Returns up to 100 records sorted by descending amount for COI sector scoring.
+        """
+        data = self._get(
+            "/schedules/schedule_a/",
+            {
+                "committee_id": principal_committee_id,
+                "two_year_transaction_period": cycle,
+                "is_individual": "false",
+                "sort": "-contribution_receipt_amount",
+                "per_page": 100,
+            },
+        )
+        return [
+            {
+                "candidate_id": candidate_id,
+                "receiving_committee_id": principal_committee_id,
+                "contributor_id": r.get("contributor_id"),
+                "contributor_name": r.get("contributor_name"),
+                "entity_type": r.get("entity_type"),
+                "contribution_receipt_amount": r.get("contribution_receipt_amount"),
+                "cycle": cycle,
+            }
+            for r in data.get("results", [])
+        ]
+
     def get_disbursements(self, committee_id: str, cycle: int = CURRENT_CYCLE) -> list[dict]:
         """Disbursements made (Schedule B) by a committee."""
         params: dict[str, Any] = {

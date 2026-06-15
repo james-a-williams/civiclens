@@ -48,7 +48,8 @@ where (%(q)s is null or name ilike '%%' || %(q)s || '%%')
   and (%(state)s is null or state = %(state)s)
   and (%(party)s is null or party ilike '%%' || %(party)s || '%%')
   and (%(congress)s is null or latest_congress = %(congress)s)
-order by name
+  and latest_congress is not null
+order by (fec_candidate_id is not null) desc, latest_congress desc, name
 limit %(limit)s offset %(offset)s
 """
 
@@ -180,7 +181,45 @@ def member_record(
     }
 
 
-# ── Conflict of interest ───────────────────────────────────────────────────────
+# ── COI rankings ───────────────────────────────────────────────────────────────
+
+CONFLICTS_RANKINGS_SQL = """
+select
+    m.member_key, m.name, m.display_name, m.party, m.state,
+    m.chamber, m.district, m.title, m.latest_congress,
+    coi.cycle, coi.coi_score, coi.risk_level,
+    coi.overlap_pac_total, coi.total_receipts, coi.pac_contributions,
+    coi.committees_served, coi.regulated_industries,
+    coi.evidence_description, coi.overlap_detail,
+    count(*) over () as total_count
+from mart_conflict_of_interest coi
+join dim_members m on m.member_key = coi.member_key
+where coi.coi_score > 0
+  and (%(chamber)s is null or m.chamber = %(chamber)s)
+  and (%(risk)s is null or coi.risk_level = %(risk)s)
+order by coi.coi_score desc
+limit %(limit)s offset %(offset)s
+"""
+
+
+@app.get("/conflicts")
+def list_conflicts(
+    chamber: str | None = Query(None, pattern="^(house|senate)$"),
+    risk: str | None = Query(None, pattern="^(High|Medium|Low)$"),
+    limit: int = Query(100, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+) -> dict:
+    rows = db.query(
+        CONFLICTS_RANKINGS_SQL,
+        {"chamber": chamber, "risk": risk, "limit": limit, "offset": offset},
+    )
+    total = rows[0]["total_count"] if rows else 0
+    for row in rows:
+        row.pop("total_count", None)
+    return {"results": rows, "total": total, "limit": limit, "offset": offset}
+
+
+# ── Conflict of interest (member detail) ───────────────────────────────────────
 
 CONFLICT_SQL = """
 select

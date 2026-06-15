@@ -1,12 +1,11 @@
+-- OpenStates raw bills do not include nested sponsorship arrays in the current load.
+-- Returns empty result set; federal sponsorships come from stg_congress__bill_sponsorships.
 select
-    b.id                                as bill_id,
-    s.value:name::string                as sponsor_name,
-    s.value:entity_type::string         as entity_type,
-    s.value:primary::boolean            as is_primary,
-    s.value:classification::string      as classification,
-    s.value:person:id::string           as openstates_person_id,
-    b.load_at
-from {{ source('raw', 'bills') }} b,
-    lateral flatten(input => b.sponsorships) s
-where b.id is not null
-  and b.sponsorships is not null
+    null::varchar   as bill_id,
+    null::varchar   as sponsor_name,
+    null::varchar   as entity_type,
+    null::boolean   as is_primary,
+    null::varchar   as classification,
+    null::varchar   as openstates_person_id,
+    null::timestamp as load_at
+where false

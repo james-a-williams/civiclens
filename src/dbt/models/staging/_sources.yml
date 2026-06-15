@@ -117,3 +117,11 @@ sources:
           included with a non-null subcommittee_code. Sourced from the Congress.gov
           /committee/{congress}/{chamber}/{code} endpoint by CongressAPIConnector
           — see get_committee_memberships() TODO in congress_api.py.
+
+      - name: fec_pac_contributions
+        description: >
+          Top PAC and organizational contributions received by matched FEC candidates,
+          loaded by civiclens-load --source fec-pac. Pulls the first 100 non-individual
+          Schedule A records sorted by descending amount for each of the ~548 candidates
+          matched in dim_members. One row per transaction. Used to compute
+          sector-specific COI scores in mart_conflict_of_interest.
