@@ -105,7 +105,9 @@ CONFLICT_RESPONSE = {
     "member_key": "mk1",
     "latest": {
         "cycle": 2024,
-        "coi_score": "36.0",
+        "coi_score": "18.0",
+        "funding_exposure_score": "36.0",
+        "vote_alignment": "0.5",
         "risk_level": "Medium",
         "total_receipts": "5000000.00",
         "pac_contributions": "1800000.00",
@@ -113,10 +115,13 @@ CONFLICT_RESPONSE = {
         "individual_unitemized_contributions": "500000.00",
         "party_contributions": "100000.00",
         "candidate_self_funding": "100000.00",
+        "total_relevant_votes": 10,
+        "vote_alignment_detail": "Finance / Insurance / Real Estate: 5/10 yes (50.0%)",
         "committees_served": "Senate Finance",
         "regulated_industries": "Finance / Insurance / Real Estate",
         "evidence_description": (
-            "Received $1,800,000 from PACs (36.0% of $5,000,000 total raised in 2024). "
+            "Received $1,800,000 from PACs (36.0% of $5,000,000 raised in 2024). "
+            "Voted with industry interests 50.0% of the time. "
             "Sits on: Senate Finance."
         ),
     },
@@ -185,7 +190,7 @@ def test_profile_conflict_shows_score(stub_api):
     metric_labels = {m.label for m in at.metric}
     assert "Conflict of Interest Score" in metric_labels
     score = next(m for m in at.metric if m.label == "Conflict of Interest Score")
-    assert "36.0" in score.value
+    assert "18.0" in score.value
 
 
 def test_profile_without_selection_shows_hint(stub_api):

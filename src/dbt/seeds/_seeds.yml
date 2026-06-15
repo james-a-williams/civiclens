@@ -1,6 +1,18 @@
 version: 2
 
 seeds:
+  - name: bill_policy_area_industry_map
+    description: >
+      Maps Congress.gov policy_area strings to the industry_category values used
+      in the COI scoring system. Enables vote alignment computation by linking
+      bills a member voted on to the industry sectors of their committee
+      jurisdictions.
+    columns:
+      - name: policy_area
+        tests: [unique, not_null]
+      - name: industry_category
+        tests: [not_null]
+
   - name: state_abbreviations
     description: >
       State name ↔ postal abbreviation ↔ FIPS code mapping, including DC and

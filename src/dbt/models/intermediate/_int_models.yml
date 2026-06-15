@@ -29,6 +29,27 @@ models:
               config:
                 where: nyc_cfb_recipient_id is not null
 
+  - name: fct_vote_alignment
+    description: >
+      One row per (member, industry_category) with vote alignment metrics.
+      Measures what fraction of a member's passage votes on industry-relevant
+      bills were "yes". Bill industry is derived from the Congress.gov policy_area
+      field mapped through bill_policy_area_industry_map. Used as one factor in
+      the two-factor COI score alongside funding exposure.
+    columns:
+      - name: member_key
+        description: FK to dim_members.
+        tests: [not_null]
+      - name: industry_category
+        description: Sector label matching the COI system (e.g. "Finance / Insurance / Real Estate").
+        tests: [not_null]
+      - name: total_passage_votes
+        description: Count of passage-motion votes cast by this member on bills in this industry.
+      - name: yes_votes
+        description: How many of those votes were "yes".
+      - name: vote_alignment_score
+        description: yes_votes / total_passage_votes. Range 0–1.
+
   - name: int_legislators__ny_boe_activity
     description: >
       NY BOE public campaign finance activity joined to OpenStates legislators
