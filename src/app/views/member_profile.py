@@ -166,14 +166,30 @@ with conflict_tab:
         latest["risk_level"], "⚪"
     )
     score = to_float(latest["coi_score"])
-    st.metric(
+    funding = to_float(latest.get("funding_exposure_score"))
+    alignment = to_float(latest.get("vote_alignment"))
+
+    col1, col2, col3 = st.columns(3)
+    col1.metric(
         "Conflict of Interest Score",
         f"{score:.1f} / 100" if score is not None else "—",
         help=(
-            "PAC dependency score: percentage of total fundraising from PACs and "
-            "political committees. Higher scores indicate greater reliance on organized "
-            "money vs. grassroots individual donors. 0–29 = Low · 30–59 = Medium · "
-            "60–100 = High."
+            "Two-factor score: PAC funding exposure × vote alignment. "
+            "High scores indicate heavy PAC funding AND consistent pro-industry voting. "
+            "Range 0–100. Tiers: High ≥40 · Medium ≥15 · Low <15."
+        ),
+    )
+    col2.metric(
+        "PAC Funding Exposure",
+        f"{funding:.1f}%" if funding is not None else "—",
+        help="Percentage of total fundraising from PACs and political committees.",
+    )
+    col3.metric(
+        "Vote Alignment",
+        f"{alignment * 100:.1f}%" if alignment is not None else "No data",
+        help=(
+            "Fraction of passage votes cast 'yes' on bills in the member's committee "
+            "industry sectors. Higher = more aligned with industry interests."
         ),
     )
     st.markdown(f"{risk_color} **{latest['risk_level']} risk**")
@@ -181,26 +197,32 @@ with conflict_tab:
     st.markdown("#### What this means")
     st.info(latest["evidence_description"])
 
+    vote_detail = latest.get("vote_alignment_detail")
+    if vote_detail:
+        st.markdown("#### Vote alignment by sector")
+        rows = []
+        for part in vote_detail.split(" | "):
+            if ": " in part:
+                sector, rest = part.split(": ", 1)
+                rows.append({"Sector": sector.strip(), "Votes": rest.strip()})
+        if rows:
+            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+
     if latest.get("regulated_industries") and latest.get("committees_served"):
         st.markdown("#### Committee oversight context")
         st.markdown(
             f"This official sits on committees that oversee: "
             f"**{latest['regulated_industries']}**"
         )
-        st.caption(
-            "A high COI score combined with committee oversight of industries that "
-            "are major PAC donors warrants further scrutiny of voting record."
-        )
 
     history = coi.get("history", [])
     if len(history) > 1:
-        st.subheader("PAC dependency over time")
-        hist_df = pd.DataFrame(history)[["cycle", "coi_score", "pac_contributions",
-                                         "total_receipts"]]
-        hist_df["coi_score"] = hist_df["coi_score"].map(to_float)
-        hist_df["pac_contributions"] = hist_df["pac_contributions"].map(to_float)
-        hist_df["total_receipts"] = hist_df["total_receipts"].map(to_float)
-        st.line_chart(hist_df.set_index("cycle")["coi_score"])
+        st.subheader("COI score over time")
+        hist_df = pd.DataFrame(history)[["cycle", "coi_score", "funding_exposure_score",
+                                         "pac_contributions", "total_receipts"]]
+        for col in ["coi_score", "funding_exposure_score", "pac_contributions", "total_receipts"]:
+            hist_df[col] = hist_df[col].map(to_float)
+        st.line_chart(hist_df.set_index("cycle")[["coi_score", "funding_exposure_score"]])
 
         st.dataframe(
             hist_df,
@@ -208,6 +230,9 @@ with conflict_tab:
             column_config={
                 "cycle": "Cycle",
                 "coi_score": st.column_config.NumberColumn("COI Score", format="%.1f"),
+                "funding_exposure_score": st.column_config.NumberColumn(
+                    "PAC Exposure %", format="%.1f"
+                ),
                 "pac_contributions": st.column_config.NumberColumn(
                     "PAC $", format="$%,.0f"
                 ),

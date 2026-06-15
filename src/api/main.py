@@ -184,10 +184,12 @@ def member_record(
 
 CONFLICT_SQL = """
 select
-    coi.cycle, coi.coi_score, coi.risk_level,
+    coi.cycle, coi.coi_score, coi.funding_exposure_score,
+    coi.vote_alignment, coi.risk_level,
     coi.total_receipts, coi.pac_contributions,
     coi.individual_itemized_contributions, coi.individual_unitemized_contributions,
     coi.party_contributions, coi.candidate_self_funding,
+    coi.total_relevant_votes, coi.vote_alignment_detail,
     coi.committees_served, coi.regulated_industries,
     coi.evidence_description
 from mart_conflict_of_interest coi
