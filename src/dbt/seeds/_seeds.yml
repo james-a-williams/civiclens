@@ -1,6 +1,18 @@
 version: 2
 
 seeds:
+  - name: pac_industry_keywords
+    description: >
+      Keyword → industry category mapping for classifying FEC PAC contributor
+      names into sectors. Used in stg_fec__pac_contributions to approximate
+      which industry a PAC represents based on its registered name.
+      Keywords are case-insensitive ILIKE matches against contributor_name.
+    columns:
+      - name: keyword
+        tests: [unique, not_null]
+      - name: industry_category
+        tests: [not_null]
+
   - name: state_abbreviations
     description: >
       State name ↔ postal abbreviation ↔ FIPS code mapping, including DC and

@@ -167,13 +167,13 @@ with conflict_tab:
     )
     score = to_float(latest["coi_score"])
     st.metric(
-        "Conflict of Interest Score",
-        f"{score:.1f} / 100" if score is not None else "—",
+        "Sector Overlap Score",
+        f"{score:.1f}%" if score is not None else "—",
         help=(
-            "PAC dependency score: percentage of total fundraising from PACs and "
-            "political committees. Higher scores indicate greater reliance on organized "
-            "money vs. grassroots individual donors. 0–29 = Low · 30–59 = Medium · "
-            "60–100 = High."
+            "Percentage of total fundraising from PACs and organizations whose industry "
+            "matches this official's committee jurisdictions. A score of 10% means 10% "
+            "of money raised came from sector-specific PACs tied to their oversight role. "
+            "Thresholds: High ≥8% · Medium ≥3% · Low <3%."
         ),
     )
     st.markdown(f"{risk_color} **{latest['risk_level']} risk**")
@@ -188,8 +188,9 @@ with conflict_tab:
             f"**{latest['regulated_industries']}**"
         )
         st.caption(
-            "A high COI score combined with committee oversight of industries that "
-            "are major PAC donors warrants further scrutiny of voting record."
+            "The sector overlap score measures the fraction of campaign money from PACs "
+            "in industries this official helps regulate. Industry classification uses "
+            "keyword matching on PAC registered names (approximate)."
         )
 
     history = coi.get("history", [])

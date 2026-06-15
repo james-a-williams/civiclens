@@ -97,3 +97,58 @@ def test_fetch_all_returns_expected_keys(connector):
     rsps.add(rsps.GET, f"{BASE}/candidates/totals", json=empty)
     result = connector.fetch_all(cycle=2024)
     assert set(result.keys()) == {"candidates", "committees", "candidate_totals"}
+
+
+@rsps.activate
+def test_get_pac_contributions_returns_records(connector):
+    rsps.add(
+        rsps.GET,
+        f"{BASE}/schedules/schedule_a/",
+        json={
+            "results": [
+                {
+                    "contributor_id": "C00000002",
+                    "contributor_name": "GOLDMAN SACHS PAC",
+                    "entity_type": "PAC",
+                    "contribution_receipt_amount": 10000.0,
+                    "two_year_transaction_period": 2024,
+                }
+            ],
+            "pagination": {"page": 1, "pages": 1},
+        },
+    )
+    records = connector.get_pac_contributions("H4MN03159", "C00000001", cycle=2024)
+    assert len(records) == 1
+    assert records[0]["candidate_id"] == "H4MN03159"
+    assert records[0]["receiving_committee_id"] == "C00000001"
+    assert records[0]["contributor_name"] == "GOLDMAN SACHS PAC"
+    assert records[0]["contribution_receipt_amount"] == 10000.0
+
+
+@rsps.activate
+def test_get_pac_contributions_empty(connector):
+    rsps.add(
+        rsps.GET,
+        f"{BASE}/schedules/schedule_a/",
+        json={"results": [], "pagination": {"page": 1, "pages": 1}},
+    )
+    records = connector.get_pac_contributions("H0000000", "C00000000", cycle=2024)
+    assert records == []
+
+
+@rsps.activate
+def test_get_pac_contributions_includes_candidate_id(connector):
+    rsps.add(
+        rsps.GET,
+        f"{BASE}/schedules/schedule_a/",
+        json={
+            "results": [
+                {"contributor_name": "BOEING PAC", "contribution_receipt_amount": 5000.0}
+            ],
+            "pagination": {"page": 1, "pages": 1},
+        },
+    )
+    records = connector.get_pac_contributions("S6WA00195", "C00123456", cycle=2024)
+    assert records[0]["candidate_id"] == "S6WA00195"
+    assert records[0]["receiving_committee_id"] == "C00123456"
+    assert records[0]["cycle"] == 2024

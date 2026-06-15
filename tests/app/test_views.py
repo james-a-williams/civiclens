@@ -183,8 +183,8 @@ def test_profile_conflict_shows_score(stub_api):
     at.run()
     assert not at.exception
     metric_labels = {m.label for m in at.metric}
-    assert "Conflict of Interest Score" in metric_labels
-    score = next(m for m in at.metric if m.label == "Conflict of Interest Score")
+    assert "Sector Overlap Score" in metric_labels
+    score = next(m for m in at.metric if m.label == "Sector Overlap Score")
     assert "36.0" in score.value
 
 

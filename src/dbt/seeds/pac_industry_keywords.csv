@@ -1,0 +1,80 @@
+keyword,industry_category
+Bank,Finance / Insurance / Real Estate
+Financial,Finance / Insurance / Real Estate
+Finance,Finance / Insurance / Real Estate
+Insurance,Finance / Insurance / Real Estate
+Securities,Finance / Insurance / Real Estate
+Investment,Finance / Insurance / Real Estate
+Mortgage,Finance / Insurance / Real Estate
+Credit Union,Finance / Insurance / Real Estate
+Wall Street,Finance / Insurance / Real Estate
+Accounting,Finance / Insurance / Real Estate
+Realty,Finance / Insurance / Real Estate
+Real Estate,Finance / Insurance / Real Estate
+Pharmaceutical,Health / Pharma
+Healthcare,Health / Pharma
+Hospital,Health / Pharma
+Medical,Health / Pharma
+Biotech,Health / Pharma
+Physician,Health / Pharma
+Dental,Health / Pharma
+Nursing,Health / Pharma
+Health,Health / Pharma
+Pfizer,Health / Pharma
+Merck,Health / Pharma
+Abbott,Health / Pharma
+Oil,Energy / Utilities
+Petroleum,Energy / Utilities
+Natural Gas,Energy / Utilities
+Utility,Energy / Utilities
+Nuclear,Energy / Utilities
+Electric,Energy / Utilities
+Coal,Energy / Utilities
+Pipeline,Energy / Utilities
+Mining,Energy / Utilities
+Refinery,Energy / Utilities
+Chevron,Energy / Utilities
+Exxon,Energy / Utilities
+Halliburton,Energy / Utilities
+Telecom,Energy / Utilities / Telecom
+Telephone,Energy / Utilities / Telecom
+Wireless,Energy / Utilities / Telecom
+Broadband,Energy / Utilities / Telecom
+Cable,Energy / Utilities / Telecom
+Verizon,Energy / Utilities / Telecom
+AT&T,Energy / Utilities / Telecom
+Comcast,Energy / Utilities / Telecom
+Aerospace,Defense
+Defense,Defense
+Lockheed,Defense
+Raytheon,Defense
+General Dynamics,Defense
+Northrop,Defense
+Military,Defense
+Boeing,Defense
+Technology,Legal / Tech
+Software,Legal / Tech
+Internet,Legal / Tech
+Google,Legal / Tech
+Microsoft,Legal / Tech
+Amazon,Legal / Tech
+Agriculture,Agribusiness
+Farm Bureau,Agribusiness
+Agribusiness,Agribusiness
+Livestock,Agribusiness
+Dairy,Agribusiness
+Grain,Agribusiness
+Poultry,Agribusiness
+Sugar,Agribusiness
+Cotton,Agribusiness
+Transportation,Transportation / Infrastructure
+Railroad,Transportation / Infrastructure
+Trucking,Transportation / Infrastructure
+Airline,Transportation / Infrastructure
+Aviation,Transportation / Infrastructure
+Shipping,Transportation / Infrastructure
+Construction,Transportation / Infrastructure
+Infrastructure,Transportation / Infrastructure
+Teachers,Education
+Education,Education
+University,Education

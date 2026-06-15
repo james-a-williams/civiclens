@@ -41,3 +41,7 @@ def get_raw_connection() -> snowflake.connector.SnowflakeConnection:
         database=os.environ.get("SNOWFLAKE_RAW_DATABASE", "CIVICLENS_RAW"),
         schema=os.environ.get("SNOWFLAKE_RAW_SCHEMA", "PUBLIC"),
     )
+
+
+def get_marts_connection() -> snowflake.connector.SnowflakeConnection:
+    return get_connection(database="CIVICLENS", schema="MARTS")

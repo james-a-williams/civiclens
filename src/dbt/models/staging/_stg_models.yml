@@ -73,6 +73,30 @@ models:
           How often the committee files reports with the FEC
           (e.g. M = monthly, Q = quarterly, T = terminated).
 
+  - name: stg_fec__pac_contributions
+    description: >
+      One row per (candidate, contributor, cycle) after aggregating multiple
+      transactions from the same PAC/org. Sourced from raw.fec_pac_contributions,
+      which is loaded by civiclens-load --source fec-pac using Schedule A receipts
+      filtered to non-individual contributors (is_individual=false) and the
+      candidate's principal campaign committee_id. Industry classification is
+      applied via keyword matching on contributor_name (pac_industry_keywords seed).
+    columns:
+      - name: candidate_id
+        description: FEC candidate ID of the receiving candidate. Foreign key to dim_members via fec_candidate_id.
+        tests:
+          - not_null
+      - name: contributor_name
+        description: Registered name of the contributing PAC or organization.
+        tests:
+          - not_null
+      - name: total_contributed
+        description: Sum of all contribution amounts from this contributor to this candidate in the cycle.
+      - name: industry_category
+        description: Industry category matched from pac_industry_keywords seed via ILIKE on contributor_name. Null if no keyword matches.
+      - name: cycle
+        description: Two-year election cycle (e.g. 2024).
+
   - name: stg_fec__candidate_totals
     description: >
       One row per FEC candidate per cycle with financial totals from the
